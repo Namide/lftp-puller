@@ -1,0 +1,13 @@
+services:
+  lftp-sync:
+    # Remplacez "votre-utilisateur" par votre nom d'utilisateur ou d'organisation GitHub.
+    image: ghcr.io/votre-utilisateur/lftp-sync:latest
+    env_file:
+      - ./config.env
+    volumes:
+      # Le dossier distant est copié dans ./data sur votre ordinateur.
+      - ./data:/data
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true

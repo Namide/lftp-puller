@@ -1,0 +1,9 @@
+.git
+.gitignore
+.github
+config.env
+.env
+data
+tests
+README.md
+compose.yml
