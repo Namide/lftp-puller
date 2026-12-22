@@ -1,7 +1,6 @@
 services:
-  lftp-sync:
-    # Remplacez "votre-utilisateur" par votre nom d'utilisateur ou d'organisation GitHub.
-    image: ghcr.io/votre-utilisateur/lftp-sync:latest
+  lftp-puller:
+    image: ghcr.io/namide/lftp-puller:latest
     env_file:
       - ./config.env
     volumes:

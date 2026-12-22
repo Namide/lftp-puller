@@ -1,4 +1,4 @@
-# lftp-sync
+# lftp-puller
 
 Conteneur Docker léger qui copie périodiquement le contenu d’un dossier FTP ou FTPS vers un dossier local, grâce à [LFTP](https://lftp.yar.ru/) et [Supercronic](https://github.com/aptible/supercronic).
 
@@ -118,21 +118,7 @@ Supercronic attend la fin d’une synchronisation avant d’en lancer une nouvel
 
 ## 4. Utilisation avec Docker Compose
 
-### Adapter l’image
-
-Dans `compose.yml`, remplacez :
-
-```yaml
-image: ghcr.io/votre-utilisateur/lftp-sync:latest
-```
-
-par l’adresse correspondant à votre dépôt, en minuscules :
-
-```yaml
-image: ghcr.io/mon-compte/lftp-sync:latest
-```
-
-Après avoir enregistré `config.env` et `compose.yml` :
+Après avoir enregistré `config.env` :
 
 ```sh
 mkdir -p data
@@ -158,8 +144,8 @@ Les fichiers restent dans `./data` après l’arrêt ou la suppression du conten
 
 ```yaml
 services:
-  lftp-sync:
-    image: ghcr.io/votre-utilisateur/lftp-sync:latest
+  lftp-puller:
+    image: ghcr.io/namide/lftp-puller:latest
     env_file:
       - ./config.env
     volumes:
@@ -171,7 +157,7 @@ services:
 ```
 
 - **`services`** : contient les services gérés par Compose. Ici, un seul service est nécessaire.
-- **`lftp-sync`** : nom du service, utilisé notamment dans les journaux et les commandes Compose.
+- **`lftp-puller`** : nom du service, utilisé notamment dans les journaux et les commandes Compose.
 - **`image`** : image téléchargée depuis GitHub Container Registry. Le tag `latest` suit la branche `main` ; un tag de version comme `1.0.0` permet de figer la version.
 - **`env_file`** : injecte les variables de `config.env` dans le conteneur, sans les intégrer à l’image.
 - **`volumes`** : monte le dossier hôte `./data` à l’emplacement `/data` du conteneur. C’est ce montage qui conserve les téléchargements sur votre ordinateur.
@@ -193,7 +179,7 @@ Conservez alors `LOCAL_DIR=/data` dans `config.env`.
 Sans modifier la planification :
 
 ```sh
-docker compose exec lftp-sync /app/entrypoint.sh --sync-now
+docker compose exec lftp-puller /app/entrypoint.sh --sync-now
 ```
 
 Cette commande nécessite un conteneur déjà démarré. Les journaux de la copie apparaissent dans la sortie de la commande.
@@ -205,66 +191,7 @@ docker compose pull
 docker compose up -d
 ```
 
-## 5. Publication de l’image sur GHCR
-
-Le workflow `.github/workflows/docker.yml` est déjà configuré.
-
-### Première publication
-
-1. Créez un dépôt GitHub et envoyez-y le code sur la branche `main`.
-2. Ouvrez l’onglet **Actions** : les tests sont exécutés avant la construction de l’image.
-3. Après leur réussite, les images `amd64` et `arm64` sont publiées sur `ghcr.io` avec le `GITHUB_TOKEN` fourni automatiquement par GitHub.
-4. Dans la page du package GHCR associé au dépôt, vérifiez sa visibilité. Rendez-le public si vous voulez permettre `docker compose pull` sans authentification.
-5. Mettez l’adresse exacte de l’image dans `compose.yml`.
-
-Aucun secret Docker Hub ou token personnel n’est nécessaire. Le workflow accorde uniquement les permissions `contents: read` et `packages: write`.
-
-### Déclenchement et tags
-
-- un push sur `main` publie les tags `main` et `latest` ;
-- un tag Git comme `v1.2.3` publie `1.2.3` et `1.2` ;
-- le workflow peut aussi être lancé manuellement avec **Run workflow**.
-
-Exemple pour publier une version :
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Pour figer cette version dans Compose :
-
-```yaml
-image: ghcr.io/mon-compte/lftp-sync:1.0.0
-```
-
-Si le package GHCR reste privé, il faut d’abord s’authentifier avec un token GitHub ayant la permission `read:packages` :
-
-```sh
-docker login ghcr.io
-```
-
-## 6. Construction locale sans GHCR
-
-Depuis la racine du projet :
-
-```sh
-docker build -t lftp-sync:local .
-```
-
-Remplacez ensuite temporairement l’image dans `compose.yml` :
-
-```yaml
-image: lftp-sync:local
-```
-
-Puis démarrez sans exécuter `docker compose pull` :
-
-```sh
-docker compose up -d
-```
-
-## 7. Tests
+## 5. Tests
 
 Les tests utilisent des doubles de LFTP et Supercronic ; ils ne contactent aucun serveur :
 
@@ -274,7 +201,7 @@ sh tests/test.sh
 
 Ils vérifient notamment la génération des commandes LFTP, l’absence du mot de passe dans le script temporaire, les options FTPS, la suppression optionnelle, la planification et la validation des paramètres.
 
-## 8. Dépannage
+## 6. Dépannage
 
 ### Le conteneur redémarre en indiquant qu’une variable est obligatoire
 

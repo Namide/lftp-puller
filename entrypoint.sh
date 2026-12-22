@@ -9,7 +9,7 @@ TZ=${TZ:-Europe/Paris}
 MIRROR_DELETE=${MIRROR_DELETE:-false}
 MIRROR_PARALLEL=${MIRROR_PARALLEL:-2}
 LFTP_SSL_VERIFY=${LFTP_SSL_VERIFY:-true}
-RUNTIME_DIR=${RUNTIME_DIR:-/tmp/lftp-sync}
+RUNTIME_DIR=${RUNTIME_DIR:-/tmp/lftp-puller}
 
 export TZ
 
